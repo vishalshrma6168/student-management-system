@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100d19">
+  <title>Royal Quest — Play Together</title>
+  <style>
+    :root{color-scheme:dark;--gold:#f4c96b;--muted:#aaa4b4;--line:#393241}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f8f5fc;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#523a56 0,transparent 46%),#100d19}
+    .shell{max-width:900px;margin:auto;padding:38px 18px 60px}header{text-align:center;margin-bottom:28px}.crest{font-size:30px;color:var(--gold)}h1{margin:0;color:var(--gold);font:700 clamp(38px,7vw,58px) Georgia,serif;letter-spacing:2px}.sub{color:var(--muted);margin:6px 0}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:linear-gradient(145deg,#211c2a,#181520);box-shadow:0 14px 40px #0003}.wide{grid-column:1/-1}h2{margin:4px 0 14px;font:700 22px Georgia,serif}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid #494153;border-radius:9px;background:#121019;color:white;font:inherit}button{padding:11px 15px;border:0;border-radius:9px;background:var(--gold);color:#21180c;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:9px}.row>*{flex:1}.stack{display:grid;gap:10px}.primary{width:100%;margin-top:10px}.hint{color:var(--muted);font-size:13px;margin:10px 0 0}.message{min-height:24px;margin:12px 0 0;color:var(--gold);font-weight:700}.error{color:#ff9c9c}.code{font:800 32px ui-monospace,monospace;letter-spacing:6px;color:var(--gold);margin:5px 0}.players{display:grid;grid-template-columns:1fr 1fr;gap:9px}.player{padding:10px 12px;border:1px solid var(--line);border-radius:9px;display:flex;justify-content:space-between}.player small{color:var(--muted)}.role{padding:14px;text-align:center;border:1px dashed var(--gold);border-radius:10px;color:var(--gold);font-weight:800}.hidden{display:none!important}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase}td:last-child,th:last-child{text-align:right}.footer{text-align:center;color:#827c8c;font-size:12px;margin:22px 0}
+    @media(max-width:650px){.layout{grid-template-columns:1fr}.wide{grid-column:auto}.shell{padding:28px 14px 45px}}@media(max-width:390px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header><div class="crest">♛</div><h1>ROYAL QUEST</h1><p class="sub">Raja · Wazir · Sipahi · Chor — play together from your phones</p></header>
+  <div class="layout">
+    <section class="card" id="createCard"><div class="eyebrow">Start a room</div><h2>Create a new game</h2><div class="stack"><input id="hostName" maxlength="40" placeholder="Your player name" aria-label="Your player name"><button id="createButton" onclick="createRoom()">Create room</button></div><p class="hint">Share the six-character room code with three friends.</p></section>
+    <section class="card" id="joinCard"><div class="eyebrow">Join friends</div><h2>Enter a room code</h2><div class="stack"><input id="joinName" maxlength="40" placeholder="Your player name" aria-label="Your player name"><div class="row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code"><button id="joinButton" onclick="joinRoom()">Join</button></div></div></section>
+    <section class="card wide hidden" id="roomCard">
+      <div class="eyebrow" id="roomPhase">Waiting room</div><h2>Room <span id="roomTitle"></span></h2>
+      <div class="code" id="roomCodeDisplay"></div><p class="hint">Send this code to friends. Four players are needed to start.</p>
+      <p class="message" id="roomMessage" role="status" aria-live="polite"></p>
+      <div class="players" id="players"></div>
+      <div class="stack" style="margin-top:16px">
+        <button id="startButton" class="hidden" onclick="startRound()">Start round</button>
+        <button id="roleButton" class="hidden" onclick="revealRole()">Reveal my role</button>
+        <div id="myRole" class="role hidden" aria-live="polite"></div>
+        <div id="guessArea" class="row hidden"><select id="guessChoice" aria-label="Choose the suspected Chor"></select><button onclick="submitGuess()">Wazir: lock guess</button></div>
+        <button id="nextButton" class="hidden" onclick="nextRound()">Start next round</button>
+      </div>
+    </section>
+  </div>
+  <p class="footer">Room game is ready locally. To invite friends outside your Wi-Fi, publish the app online and share its public link.</p>
+</main>
+<script>
+  let session = null;
+  let pollHandle = null;
+  let shownRole = false;
+  const byId = id => document.getElementById(id);
+  function showError(error) { const card=byId('roomCard'); card.classList.remove('hidden'); const m=byId('roomMessage'); m.textContent=error.message || 'Could not connect to the game.'; m.classList.add('error'); }
+  async function api(path, method='GET', body=null) {
+    const options={method,headers:{'Content-Type':'application/json'}};
+    if(body) options.body=JSON.stringify(body);
+    const response=await fetch(path,options);
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.detail || 'Request failed.');
+    return data;
+  }
+  function keepSession(data) {
+    session={code:data.room.code,playerId:data.player_id};
+    localStorage.setItem('royalQuestSession',JSON.stringify(session));
+    byId('createCard').classList.add('hidden');byId('joinCard').classList.add('hidden');byId('roomCard').classList.remove('hidden');
+    shownRole=false;render(data.room);startPolling();
+  }
+  async function createRoom(){
+    const player_name=byId('hostName').value.trim();
+    if(!player_name)return showError(new Error('Apna naam pehle likho.'));
+    byId('createButton').disabled=true;
+    try{keepSession(await api('/game/rooms','POST',{player_name}));}catch(e){showError(e)}finally{byId('createButton').disabled=false}
+  }
+  async function joinRoom(){
+    const player_name=byId('joinName').value.trim(),code=byId('roomCode').value.trim().toUpperCase();
+    if(!player_name||code.length!==6)return showError(new Error('Apna naam aur poora 6-character room code likho.'));
+    byId('joinButton').disabled=true;
+    try{keepSession(await api('/game/rooms/'+encodeURIComponent(code)+'/join','POST',{player_name}));}catch(e){showError(e)}finally{byId('joinButton').disabled=false}
+  }
+  function startPolling(){if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(refreshRoom,1800)}
+  async function refreshRoom(){if(!session)return;try{const room=await api('/game/rooms/'+encodeURIComponent(session.code)+'?player_id='+encodeURIComponent(session.playerId));render(room)}catch(e){byId('roomMessage').textContent=e.message;byId('roomMessage').classList.add('error')}}
+  function render(room){
+    byId('roomCard').classList.remove('hidden');byId('roomTitle').textContent=room.code;byId('roomCodeDisplay').textContent=room.code;
+    const label=room.phase==='lobby'?'Waiting for players':room.phase==='playing'?'Round in progress':'Round complete';byId('roomPhase').textContent=label;
+    const list=byId('players');list.replaceChildren();
+    room.players.forEach(p=>{const item=document.createElement('div');item.className='player';const name=document.createElement('span');name.textContent=p.name+(p.is_host?' (host)':'');const score=document.createElement('small');score.textContent=p.score.toLocaleString()+' pts';item.append(name,score);list.append(item)});
+    const message=byId('roomMessage');message.classList.remove('error');
+    if(room.phase==='lobby')message.textContent=room.players.length+'/4 players joined.';
+    else if(room.phase==='playing')message.textContent=room.my_role==='Wazir'?'You are the Wazir. Find the Chor!':(room.my_role?'Your role is set. Keep it secret.':'Round is starting…');
+    else message.textContent=room.result||'Round complete.';
+    byId('startButton').classList.toggle('hidden',!(room.is_host&&room.phase==='lobby'));
+    byId('startButton').disabled=room.players.length!==4;
+    const roleButton=byId('roleButton');roleButton.classList.toggle('hidden',room.phase!=='playing'||!room.my_role||shownRole);roleButton.textContent='Reveal my role';
+    const role=byId('myRole');role.classList.toggle('hidden',!shownRole||!room.my_role);if(shownRole&&room.my_role)role.textContent='You are: '+room.my_role+' — tap Reveal my role to hide';
+    role.onclick=()=>{shownRole=false;render(room)};
+    const guessArea=byId('guessArea');guessArea.classList.toggle('hidden',room.phase!=='playing'||room.my_role!=='Wazir');
+    if(room.phase==='playing'&&room.my_role==='Wazir'){const select=byId('guessChoice'),old=select.value;select.replaceChildren(new Option('Choose the suspected Chor',''));room.players.filter(p=>p.name!==room.my_name).forEach(p=>select.add(new Option(p.name,p.name)));if([...select.options].some(o=>o.value===old))select.value=old}
+    byId('nextButton').classList.toggle('hidden',!(room.is_host&&room.phase==='finished'));
+  }
+  function revealRole(){shownRole=true;refreshRoom()}
+  async function hostAction(endpoint){try{const room=await api('/game/rooms/'+encodeURIComponent(session.code)+'/'+endpoint,'POST',{player_id:session.playerId});shownRole=false;render(room)}catch(e){showError(e)}}
+  function startRound(){hostAction('start')}
+  function nextRound(){hostAction('next')}
+  async function submitGuess(){const guess=byId('guessChoice').value;if(!guess)return showError(new Error('Chor ka naam choose karo.'));try{const room=await api('/game/rooms/'+encodeURIComponent(session.code)+'/guess','POST',{player_id:session.playerId,guess});render(room)}catch(e){showError(e)}}
+  try{const saved=JSON.parse(localStorage.getItem('royalQuestSession')||'null');if(saved&&saved.code&&saved.playerId){session={code:saved.code,playerId:saved.playerId};byId('createCard').classList.add('hidden');byId('joinCard').classList.add('hidden');byId('roomCard').classList.remove('hidden');refreshRoom();startPolling()}}catch{}
+</script>
+</body>
+</html>
