@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finova - Invoice & Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span></span><span></span><span></span></div>
+      <span>finova</span>
+    </div>
+    <nav>
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="nav-item" data-view="invoices">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2Zm9 2v4h4M9 11h8M9 15h8M9 19h5"/></svg>
+        <span>Invoices</span>
+      </button>
+      <button class="nav-item" data-view="expenses">
+        <svg viewBox="0 0 24 24"><path d="M3 7h18v12H3V7Zm3-3h12v3H6V4Zm12 8h2v3h-2a3 3 0 0 1 0-6h2"/></svg>
+        <span>Expenses</span>
+      </button>
+      <button class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z"/></svg>
+        <span>Reports</span>
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8-3.5v-2l-2-.5-.7-1.7 1-1.8-2.1-2.1-1.8 1-1.7-.7L12 2H9.5l-.5 2.2-1.7.7-1.8-1L3.4 6l1 1.8-.7 1.7-2 .5v3l2 .5.7 1.7-1 1.8 2.1 2.1 1.8-1 1.7.7.5 2.2H12l.5-2.2 1.7-.7 1.8 1 2.1-2.1-1-1.8.7-1.7 2-.5Z"/></svg>
+        <span>Settings</span>
+      </button>
+      <button class="profile">
+        <div class="avatar">AK</div>
+        <div class="profile-copy"><strong>Arjun Kapoor</strong><small>Admin</small></div>
+        <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <button class="menu-button" id="menuButton" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="header-title">
+        <p id="todayLabel">Monday, 24 December</p>
+        <h1 id="pageTitle">Good morning, Arjun</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="searchButton" aria-label="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button class="icon-button notification" aria-label="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 16H6l1.5-2V9a4.5 4.5 0 0 1 9 0v5L18 16ZM10 19h4"/></svg>
+          <span></span>
+        </button>
+        <button class="primary-button" id="newEntryButton">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New entry</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="content" id="dashboardView">
+      <div class="metrics">
+        <article class="metric-card">
+          <div class="metric-top"><span>Total balance</span><button class="more-button">•••</button></div>
+          <strong id="totalBalance">₹2,48,500</strong>
+          <div class="metric-trend positive"><span>↗ 12.5%</span><small>vs last month</small></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Income</span><div class="metric-icon income"><svg viewBox="0 0 24 24"><path d="m5 16 5-5 4 3 5-6M14 8h5v5"/></svg></div></div>
+          <strong id="totalIncome">₹3,84,200</strong>
+          <div class="metric-trend positive"><span>↗ 8.2%</span><small>vs last month</small></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Expenses</span><div class="metric-icon expense"><svg viewBox="0 0 24 24"><path d="m5 8 5 5 4-3 5 6M14 16h5v-5"/></svg></div></div>
+          <strong id="totalExpenses">₹1,35,700</strong>
+          <div class="metric-trend negative"><span>↘ 3.1%</span><small>vs last month</small></div>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <div><p>Cash flow</p><h2>Income & expenses</h2></div>
+            <select id="cashFlowRange" aria-label="Cash flow range"><option>Last 6 months</option><option>Last year</option></select>
+          </div>
+          <div class="chart-legend"><span><i class="income-dot"></i>Income</span><span><i class="expense-dot"></i>Expenses</span></div>
+          <div class="chart-wrap">
+            <div class="y-labels"><span>₹4L</span><span>₹3L</span><span>₹2L</span><span>₹1L</span><span>₹0</span></div>
+            <div class="bar-chart" id="barChart">
+              <div class="bar-group"><div class="bars"><i style="height:50%"></i><i style="height:42%"></i></div><span>Jul</span></div>
+              <div class="bar-group"><div class="bars"><i style="height:61%"></i><i style="height:48%"></i></div><span>Aug</span></div>
+              <div class="bar-group"><div class="bars"><i style="height:72%"></i><i style="height:53%"></i></div><span>Sep</span></div>
+              <div class="bar-group"><div class="bars"><i style="height:63%"></i><i style="height:44%"></i></div><span>Oct</span></div>
+              <div class="bar-group"><div class="bars"><i style="height:82%"></i><i style="height:58%"></i></div><span>Nov</span></div>
+              <div class="bar-group"><div class="bars"><i style="height:92%"></i><i style="height:64%"></i></div><span>Dec</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel invoices-panel">
+          <div class="panel-header"><div><p>Invoices</p><h2>Recent activity</h2></div><button class="text-button" data-view-link="invoices">View all</button></div>
+          <div class="invoice-list" id="recentInvoices"></div>
+        </article>
+      </div>
+
+      <div class="bottom-grid">
+        <article class="panel spending-panel">
+          <div class="panel-header"><div><p>Expenses</p><h2>Spending breakdown</h2></div><button class="text-button" data-view-link="expenses">View all</button></div>
+          <div class="spending-content">
+            <div class="donut" id="donutChart"><div><strong id="expenseTotal">₹1.35L</strong><span>Total spent</span></div></div>
+            <div class="spending-list" id="spendingList"></div>
+          </div>
+        </article>
+        <article class="panel profit-panel">
+          <div class="panel-header"><div><p>Profit</p><h2>Monthly summary</h2></div><span class="month-chip">December</span></div>
+          <div class="profit-number"><strong id="monthlyProfit">₹2,48,500</strong><span>Net profit</span></div>
+          <div class="profit-bar"><div id="profitBar"></div></div>
+          <div class="profit-legend"><span><i class="profit-income"></i>Revenue <strong id="profitRevenue">₹3,84,200</strong></span><span><i class="profit-expense"></i>Expenses <strong id="profitExpense">₹1,35,700</strong></span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content view-section" id="invoicesView" hidden>
+      <div class="section-toolbar">
+        <div><h2>All invoices</h2><p id="invoiceCount">Manage and track your invoices</p></div>
+        <button class="primary-button" id="createInvoiceButton"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create invoice</button>
+      </div>
+      <div class="table-card">
+        <table><thead><tr><th>Invoice</th><th>Client</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="invoiceTable"></tbody></table>
+      </div>
+    </section>
+
+    <section class="content view-section" id="expensesView" hidden>
+      <div class="section-toolbar">
+        <div><h2>Expense manager</h2><p id="expenseCount">Track every business expense</p></div>
+        <button class="primary-button" id="addExpenseButton"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add expense</button>
+      </div>
+      <div class="table-card">
+        <table><thead><tr><th>Expense</th><th>Category</th><th>Date</th><th>Amount</th><th>Payment</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table>
+      </div>
+    </section>
+
+    <section class="content view-section" id="reportsView" hidden>
+      <div class="section-toolbar">
+        <div><h2>Financial reports</h2><p>See your business performance at a glance</p></div>
+        <button class="primary-button" id="downloadReportButton"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>Download report</button>
+      </div>
+      <div class="report-cards">
+        <article><span>Gross revenue</span><strong id="reportRevenue">₹3,84,200</strong><small>+8.2% this month</small></article>
+        <article><span>Total expenses</span><strong id="reportExpenses">₹1,35,700</strong><small>-3.1% this month</small></article>
+        <article><span>Net profit</span><strong id="reportProfit">₹2,48,500</strong><small>64.7% profit margin</small></article>
+      </div>
+      <div class="panel report-panel"><div class="panel-header"><div><p>Annual overview</p><h2>Monthly profit trend</h2></div></div><div class="line-chart" id="lineChart"></div></div>
+    </section>
+
+    <section class="content view-section" id="settingsView" hidden>
+      <div class="section-toolbar"><div><h2>Settings</h2><p>Manage your business profile and preferences</p></div></div>
+      <div class="settings-grid">
+        <article class="panel"><h3>Business profile</h3><label>Business name<input id="businessName" value="Apex Studio"></label><label>Email<input id="businessEmail" value="accounts@apexstudio.com"></label><button class="primary-button" id="saveSettings">Save changes</button></article>
+        <article class="panel"><h3>Data</h3><p>Export or clear local records stored in this browser.</p><button class="secondary-button" id="exportData">Export data</button><button class="danger-button" id="clearData">Clear all data</button></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header"><div><p id="modalEyebrow">New record</p><h2 id="modalTitle">Create invoice</h2></div><button class="close-button" id="closeModal">×</button></div>
+      <form id="entryForm">
+        <input type="hidden" id="entryType" value="invoice">
+        <label id="nameLabel">Client name<input id="entryName" required placeholder="Enter name"></label>
+        <div class="form-row">
+          <label>Amount (₹)<input id="entryAmount" type="number" min="1" required placeholder="0"></label>
+          <label>Date<input id="entryDate" type="date" required></label>
+        </div>
+        <label id="categoryLabel" hidden>Category<select id="entryCategory"><option>Office</option><option>Software</option><option>Marketing</option><option>Travel</option><option>Utilities</option></select></label>
+        <label id="statusLabel">Status<select id="entryStatus"><option>Paid</option><option>Pending</option><option>Overdue</option></select></label>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button">Save entry</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast">Changes saved</div>
+  <script src="app.js"></script>
+</body>
+</html>
